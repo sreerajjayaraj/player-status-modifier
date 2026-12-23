@@ -6,5 +6,5 @@ inline constexpr wchar_t DefaultConfigName[] = L"player-status-modifier-cdal-pre
 inline constexpr wchar_t ConfigLayerPrefix[] = L"player-status-modifier-cdal-preview.";
 inline constexpr wchar_t LogName[] = L"player-status-modifier-cdal-preview.log";
 inline constexpr char Author[] = "sreerajjay";
-inline constexpr char Build[] = "1.0.229.50-cdal-preview2-public";
+inline constexpr char Build[] = "1.0.229.51-cdal-preview2-public";
 }

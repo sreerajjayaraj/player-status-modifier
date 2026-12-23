@@ -79,7 +79,10 @@ int wmain(int argc, wchar_t** argv) {
     CHECK(InsideNativeFunction(image, holder, holder));
     CHECK(StockCodeMatches(holder));
     CHECK(ExactInventoryAddress(id::Inventory::GetHolder) == holder);
-    CHECK(ResolvePublicOwner(image, contract::Build::Steam4014, id::Inventory::GetHolder) == holder);
+    const auto expected = cdal::build() == "1.0.0.4090" ? contract::Build::Steam4090 : contract::Build::Steam4014;
+    CHECK(ResolvePublicOwner(image, expected, id::Inventory::GetHolder) == holder);
+    const auto stale_profile = expected == contract::Build::Steam4090 ? contract::Build::Steam4014 : contract::Build::Steam4090;
+    CHECK(!ResolvePublicOwner(image, stale_profile, id::Inventory::GetHolder));
     cdal::hooks::FunctionHook<InventoryOwner> demo, extra;
     const cdal::hooks::Options kc{"Kaehotic Creation", 0};
     const auto install = [&] { return demo.install(id::Inventory::GetHolder, StandIn, kc); };
@@ -144,6 +147,7 @@ int wmain(int argc, wchar_t** argv) {
     CHECK(show());
     if (positive) {
         CHECK(g_ready && g_receipt_ready && g_checked_receipt_ready && g_direct_shop_ready);
+        CHECK(g_binding.build == expected);
         CHECK(g_binding.owner == reinterpret_cast<InventoryOwner>(holder));
         CHECK(g_hooks && g_hooks->plan && g_hooks->move && g_hooks->checked_receipt && g_hooks->honey_lower);
         CHECK(g_checked_receipt.retail.checked_return && g_checked_receipt.retail.wrapped_parent_return);

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(PSMCdal VERSION 1.0.229.50 LANGUAGES CXX RC)
+project(PSMCdal VERSION 1.0.229.51 LANGUAGES CXX RC)
 
 if(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "PSM requires MSVC targeting Windows x64.")
@@ -63,8 +63,12 @@ endif()
 # Optional integration tests require the user's local stock game image and CDAL data.
 if(PSM_BUILD_TESTS AND PSM_INVENTORY_TEST_IMAGE AND PSM_INVENTORY_TEST_DATA)
     file(SHA256 "${PSM_INVENTORY_TEST_IMAGE}" inventory_test_sha256)
-    if(NOT inventory_test_sha256 STREQUAL "99663eedd467a04b4c79dc1bd250003c9be49e39043eba853052efdb0c4ada8b")
-        message(FATAL_ERROR "The integration fixture requires the verified Steam 2.07.01 image.")
+    if(inventory_test_sha256 STREQUAL "99663eedd467a04b4c79dc1bd250003c9be49e39043eba853052efdb0c4ada8b")
+        set(inventory_version "4014")
+    elseif(inventory_test_sha256 STREQUAL "0b51531ccd56e3699c6aee3101171ca3379a506ed5857308c35d35fb7859fe1e")
+        set(inventory_version "4090")
+    else()
+        message(FATAL_ERROR "The integration fixture requires a verified Steam 4014 or 4090 image.")
     endif()
     add_executable(inventory-startup-test ../verification/inventory-startup-tests.cpp)
     target_include_directories(inventory-startup-test PRIVATE src "${CMAKE_CURRENT_SOURCE_DIR}" "${CDAL_SDK_DIR}/include")
@@ -80,7 +84,7 @@ if(PSM_BUILD_TESTS AND PSM_INVENTORY_TEST_IMAGE AND PSM_INVENTORY_TEST_DATA)
     add_test(NAME inventory-3999 COMMAND inventory-packed-test
         "${PSM_INVENTORY_TEST_DATA}/cdal-1.0.0.3850.cdal" "${PSM_INVENTORY_TEST_DATA}/cdal-1.0.0.3999.cdal")
     add_test(NAME inventory-exact COMMAND inventory-packed-test
-        "${PSM_INVENTORY_TEST_DATA}/cdal-1.0.0.3850.cdal" "${PSM_INVENTORY_TEST_DATA}/cdal-1.0.0.4014.cdal")
+        "${PSM_INVENTORY_TEST_DATA}/cdal-1.0.0.3850.cdal" "${PSM_INVENTORY_TEST_DATA}/cdal-1.0.0.${inventory_version}.cdal")
     set_tests_properties(inventory-exact inventory-3999 PROPERTIES ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${CDAL_SDK_DIR}/lib")
 endif()
 

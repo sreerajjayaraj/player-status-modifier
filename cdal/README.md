@@ -1,27 +1,30 @@
-# Player Status Modifier CDAL Preview 2.50
+# Player Status Modifier CDAL Preview 2.51
 
-**Partial compatibility on Steam 1.0.0.4090.** The Release build reproduces Preview 2.50 for Steam 2.07.01 (1.0.0.4014). The game update changes several native checks. The existing ASI keeps those paths off.
+**Steam 2.07.03 for Windows x64** (1.0.0.4090). The Release build passed offline checks with CDAL 0.10.0. Back up your settings and enable only one edition of PSM. Keep the CDAL ASI and its matching INI together.
 
-| Check | Result on 1.0.0.4090 |
+| Check | Result |
 | --- | --- |
-| Published CDAL requirements | 200 of 200 distinct IDs available across 30 features |
-| Offline CTest suite | 10 of 10 passed, including configuration, CMM, inventory and ownership policy |
-| Actor, Health, damage and recovery | Startup checks passed. The separate HP instruction and branch test passed. |
-| Stamina and Spirit | Both paths, gauge hooks and the Spirit recovery lockout registered. |
-| Grounded Force Palm | The native action and server debit hooks registered with simulated Combat Evolved presence. The test skips this path by default. |
-| Ship healing | Hooks registered. The fixture has no occupied ship or live Health event. |
-| Inventory gain | Disabled. The native storage planner failed validation. Storage, world pickups, catches and shop delivery depend on it. |
-| Oxygen | Disabled. The Breath callback layout needs verification for this executable. |
-| Mount controls | Disabled. The unmounted reserve ownership check failed. Some read-only diagnostics still register. |
-| Blackstar village and roof | Both checks refused. The roof path still expects the older summon frame. |
+| Enrollment | All 200 distinct IDs across 30 features resolve in both catalogs. The published groupings are unchanged. |
+| Automated suite | 24/24 passed with the additional inventory fixtures. The HP instruction and branch check also passed. |
+| Startup | All 15 reported groups registered with simulated Combat Evolved presence. Without it, the test skips Grounded Palm. Both current catalogs and the archived 3850 image passed the extended startup check. |
+| Item gain | Verified the storage debit and insert sequence, stack eligibility, world receipts, catches, retail delivery and direct purchase contexts. The tests cover stock startup, the Kaehotic Creation holder callback registering first, PSM registering first and registration during setup. |
+| Oxygen and mounts | The status group and reserve frame now use CDAL locations and checked instructions. The expanded village frame reads its saved actor instead of the row sentinel. The ride-off diagnostic observes the server acknowledgement. |
+| Invalid inputs | Seven independently altered CDAL entries disabled their affected groups. The stock control stayed active. |
 
-The inventory failure occurs on the stock image without a second mod. Neither the planner nor the holder function matches an accepted body in [the inventory contract](source/src/inventory_public_contract.h). The earlier Kaehotic Creation load-order tests apply to 4014. Revalidate the transfer, inventory and settlement relationships before accepting a new profile.
+### Gameplay checks still needed
 
-The startup probe exercises registration. Gameplay, gauge timing, item counts and live protection still need in-game tests. See [the feature list](features.json) and [the test sources](verification/).
+- At 2×, withdraw a stackable item and check the source debit and inventory gain independently. Try a deposit, a pickup, a catch, a vendor purchase and a nonstackable item. Check price and stock. The shared-holder test models registration order. It cannot measure a live transaction with another mod.
+- Check the Breath gauge underwater and the configured Health and Stamina policy on an owned mount. Compare rider and mount, then dismount. Check ship healing on an occupied, damaged ship.
+- Blackstar village and roof handlers cover the first restrictions. The separate placement result, obstacles and later regional dismount rules still apply. A registered hook or a summon animation alone does not establish a successful ride. The sensitive lifetime detours remain disabled.
+- Retest heavy swings, Turning Slash, a single grounded Force Palm and a delayed triple combo. The isolated debit still waits for the continuation decision.
+
+### Compatibility with later patches
+
+The new [inventory profile](source/src/inventory_public_contract.h) validates 22 owner bodies, two chained blocks and 11 lifecycle routines. These local checks can still reject changed code after a CDAL refresh. There is no executable version allowlist in the vehicle selection path. The test harness uses stock image hashes to choose expected results. See the [feature list](features.json) and [test sources](verification/).
 
 ## Source history
 
-Preview 2.50 added support for a verified shared inventory holder with Kaehotic Creation. This publication adds a mapped startup diagnostic, portable SDK selection and a public ID check. The optional development log backup now uses a relative directory beside the log. That code is disabled in the reproduced Release build.
+[Preview 2.50 and the original 4090 failures](https://github.com/sreerajjayaraj/player-status-modifier/blob/6479989e88549cc701e626c3385dc6ced9380849/cdal/README.md) document the stock inventory, Oxygen and mount failures. The shared inventory support and existing user configuration are retained.
 
 Original [Player Status Modifier](https://github.com/Orcax-1399/CrimsonDesert-player-status-modifier) by Orcax1399. The version resource credits NattKh and contributors. CDAL preview maintained by sreerajjay.
 
@@ -32,14 +35,16 @@ This folder contains source and tests. The original standalone trees remain sepa
 Run these commands in PowerShell from this `cdal` directory. Set `CDAL_SDK` to the extracted SDK, `GAME_BIN` to the game's bin64 folder, and `CATALOG` to the full path of the matching official .cdal file. Use a new build directory. Keep catalog snapshots separate when comparing releases.
 
 ```powershell
-cmake -S source -B build -G "Visual Studio 18 2026" -A x64 -DPSM_BUILD_TESTS=ON
+cmake -S source -B build -G "Visual Studio 18 2026" -A x64 "-DCDAL_SDK_DIR=$env:CDAL_SDK" -DPSM_BUILD_TESTS=ON
 cmake --build build --config Release --parallel 5
 Get-FileHash .\build\Release\player-status-modifier-cdal-preview.asi
 Copy-Item -LiteralPath "$env:GAME_BIN\cdal.dll" -Destination .\build\Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-The reproduced `player-status-modifier-cdal-preview.asi` has SHA-256 `84d8ec0ca99f6d31670a17e2ac2cc1d8416d21ca47bbab0e6821c576d3dd8add`. The test executables use the installed official runtime copied into the build directory. For the optional ID check, use Python with `pefile` and the SDK's `cdal_tools`. Run only against a trusted local game executable.
+The default suite runs 10 tests. For all 24, add `"-DPSM_INVENTORY_TEST_IMAGE=$env:GAME_BIN/CrimsonDesert.exe" "-DPSM_INVENTORY_TEST_DATA=$env:TEST_DATA"` to the configure command. Set `TEST_DATA` to a private directory containing the original CDAL catalogs for 3850 and 3999 and the matching catalog for your 4090 or 4014 test executable. Use a fresh directory per run.
+
+The reproduced `player-status-modifier-cdal-preview.asi` has SHA-256 `68975b9553f9c9acb141b2d43b6d753d8c02167f6221b2b7eeb905ede7257e9a`. The test executables use the installed official runtime copied into the build directory. For the optional ID check, use Python with `pefile` and the SDK's `cdal_tools`. Run only against a trusted local game executable.
 
 ```powershell
 $env:PYTHONPATH = "$env:CDAL_SDK\python"
@@ -50,6 +55,7 @@ python -B .\verification\check_ids.py $image $db .\features.json
 python -B .\verification\damage-native-witnesses.py $image $db
 .\build\Release\mapped-startup-test.exe $image $data
 .\build\Release\mapped-startup-test.exe $image $data --combat-present
+python -B .\verification\check_refusals.py .\build\Release\mapped-startup-test.exe $image $db
 ```
 
 The startup test returns 1 when any reported requirement fails and 2 on a setup error. The optional flag simulates a module presence query only. No third-party ASI or live INI is loaded.

@@ -89,6 +89,38 @@ void ObserveBlackstarRideOff(cdal_context& ctx) {
         static_cast<unsigned long long>(GameCallerRva(caller)));
 }
 
+std::uintptr_t RideOffBranch(HMODULE game, std::uintptr_t at, std::uint8_t opcode) {
+    if (!at || at > UINTPTR_MAX - 5 || !ExecutableImageAddress(game, at) ||
+        !ExecutableImageAddress(game, at + 4) || !StockCodeMatches(at)) return 0;
+    std::array<std::uint8_t,5> code{};
+    if (!ReadField(at, 0, code) || code[0] != opcode) return 0;
+    std::int32_t relative{};
+    std::memcpy(&relative, code.data() + 1, sizeof(relative));
+    const auto target = at + 5 + relative;
+    return ExecutableImageAddress(game, target) ? target : 0;
+}
+
+// The CDAL call identifies a read-only observation point. The newer
+// dispatcher calls a local jump relay, so verify the arguments, relay and
+// terminal entry instead of carrying a build-specific displacement.
+bool VerifyRideOffCall(std::uintptr_t ack, std::uintptr_t call) {
+    if (!cdal_build_matched() || !ack || call != ack + 0x3F7) return false;
+    if (!MountWitness(ack, 5, {0x55,0x56,0x57,0x41,0x54,0x41,0x55,0x41,0x56,0x41,0x57}) ||
+        !MountWitness(ack, 0x10, {0x48,0x8d,0x6c,0x24,0xb0,0x48,0x81,0xec,0x60,0x01,0,0}) ||
+        !MountWitness(ack, 0x3E1, {0x0f,0xb6,0x45,0x80,0x88,0x44,0x24,0x20,0x45,0x33,0xc9}) ||
+        !MountWitness(ack, 0x3EC, {0x4c,0x8d,0x45,0x88,0x48,0x8b,0xd6,0x48,0x8d,0x4d,0xe8}) ||
+        !MountWitness(ack, 0x3F7, {0xe8})) return false;
+    const auto game = GetModuleHandleW(nullptr);
+    const auto relay = RideOffBranch(game, call, 0xE8);
+    if (!relay || !StockCodeMatches(relay) || !UnclaimedVehicleCode(relay)) return false;
+    const auto terminal = RideOffBranch(game, relay, 0xE9);
+    return terminal && UnclaimedVehicleCode(terminal) &&
+        MountWitness(terminal, 0, {0x48,0x89,0x5c,0x24,0x08,0x48,0x89,0x6c,0x24,0x18,0x56,0x57,0x41,0x56}) &&
+        MountWitness(terminal, 0x0E, {0x48,0x83,0xec,0x50}) &&
+        MountWitness(terminal, 0x12, {0x44,0x89,0xcd,0x4c,0x89,0xc6,0x48,0x89,0xd7,0x48,0x89,0xcb}) &&
+        MountWitness(terminal, 0x1E, {0x44,0x0f,0xb6,0xb4,0x24,0x90,0,0,0});
+}
+
 void InstallBlackstarTownTrace() {
     cdal::Feature town_trace_feature{"PSM", "Blackstar town dismount diagnostic"};
     namespace region = ids::ConditionData_IsVehicleAllowedInEnteredRegion;
@@ -102,12 +134,11 @@ void InstallBlackstarTownTrace() {
     const auto evaluator = cdal::address(region::Evaluate);
     const auto ack = cdal::address(ride_off::Receive);
     const auto ack_call = cdal::address(cdal::ids::TrocTrRideOffByServerAck::Receive_RideOffCall);
-    if (!ExactVehicleBuild("1.0.0.3850") || !mount_trace_ready.load(std::memory_order_acquire) ||
+    if (!mount_trace_ready.load(std::memory_order_acquire) ||
         !VehicleCode(evaluator, evaluator, 16) ||
+        !MountWitness(evaluator, 0x14, {0x48,0x8b,0x82,0x28,0x08,0,0,0x48,0x8d,0x54,0x24,0x20}) ||
         !NativeCallTargets(evaluator, evaluator + 0x2F, cdal::address(ids::VehicleRegion::ContainsRelatedKey)) ||
-        ack_call != ack + 0x3F7 ||
-        !MountWitness(ack, 0x3F7, {0xe8,0x04,0x9e,0x85,0x01}) ||
-        !StockCodeMatches(ack_call + 5 + 0x1859E04)) {
+        !VerifyRideOffCall(ack, ack_call)) {
         Disable(town_trace_feature, "native region predicate or ride-off dispatch did not verify");
         return;
     }

@@ -1756,7 +1756,8 @@ bool ResolveBindings(const InventoryLayout& layout, const OperationLayout& opera
     // profile. Select it from stock planner code on an exact CDAL match.
     contract::Build build{};
     uintptr_t plan = 0;
-    for (const auto profile : {contract::Build::Steam3850, contract::Build::Steam3999, contract::Build::Steam4014}) {
+    for (const auto profile : {contract::Build::Steam3850, contract::Build::Steam3999,
+                               contract::Build::Steam4014, contract::Build::Steam4090}) {
         plan = ResolvePublicOwner(game, profile, ids::InventoryTransfer::PrepareInsertRecords);
         if (plan) {
             build = profile;

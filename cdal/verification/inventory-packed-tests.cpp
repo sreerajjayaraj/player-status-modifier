@@ -180,7 +180,10 @@ int wmain(int argc, wchar_t** argv) {
     const auto layout_3850 = argc >= 3
         ? ReadPublishedLayout(argv[1], "1.0.0.3850", 0x6B0D18E9, 0x142F3000) : fixture_layout;
     const bool steam4014 = argc >= 3 && std::wstring_view(argv[2]).ends_with(L"1.0.0.4014.cdal");
-    const auto layout_recent = steam4014
+    const bool steam4090 = argc >= 3 && std::wstring_view(argv[2]).ends_with(L"1.0.0.4090.cdal");
+    const auto layout_recent = steam4090
+        ? ReadPublishedLayout(argv[2], "1.0.0.4090", 0x6B2386B5, 0x13C1F000)
+        : steam4014
         ? ReadPublishedLayout(argv[2], "1.0.0.4014", 0x6B1B65C1, 0x1349D000)
         : argc >= 3
         ? ReadPublishedLayout(argv[2], "1.0.0.3999", 0x6B196C20, 0x13BA7000) : fixture_layout;
@@ -190,7 +193,7 @@ int wmain(int argc, wchar_t** argv) {
         std::puts("FAIL published exact Steam inventory layouts or call sites");
         return 21;
     }
-    if (argc >= 3) std::printf("PASS exact Steam 3850 and %s published inventory roles\n", steam4014 ? "4014" : "3999");
+    if (argc >= 3) std::printf("PASS exact Steam 3850 and %s published inventory roles\n", steam4090 ? "4090" : steam4014 ? "4014" : "3999");
     if (argc == 4) std::puts("PASS exact Steam 3840 published inventory roles");
     psm::g_binding.layout = layout_3850->items;
     psm::g_binding.operations = layout_3850->operations;
@@ -444,7 +447,7 @@ int wmain(int argc, wchar_t** argv) {
     f.Type(0, 0x2000, ".?AVItemPushInventory@pa@@");
     verify(f, 1, "Steam 3850 rejects matching RTTI on a different push vtable", 2);
 
-    psm::g_binding.build = steam4014 ? psm::contract::Build::Steam4014 : psm::contract::Build::Steam3999;
+    psm::g_binding.build = steam4090 ? psm::contract::Build::Steam4090 : steam4014 ? psm::contract::Build::Steam4014 : psm::contract::Build::Steam3999;
     psm::g_binding.layout = layout_recent->items;
     psm::g_binding.operations = layout_recent->operations;
     psm::g_checked_receipt.fields = layout_recent->receipt;

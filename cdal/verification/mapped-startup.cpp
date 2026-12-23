@@ -7,6 +7,7 @@
 #include "native_access.h"
 #include "logger.h"
 #include <cdal/hooks.hpp>
+#include <cdal/ids.hpp>
 #include <cstdarg>
 #include <cstdio>
 #include <filesystem>
@@ -83,6 +84,26 @@ int wmain(int argc, wchar_t** argv) {
     report("Ship healing", PackedShipHealingAvailable());
     report("Oxygen", PackedOxygenAvailable());
     report("Mount controls", PackedMountControlsAvailable());
+    // Confirm the individual CDAL registrations, including the read-only
+    // dismount diagnostics. A passing generic mount check cannot prove these.
+    const auto installed = [](std::uint32_t id) {
+        const auto site = cdal::address(id);
+        if (!site) return false;
+        for (std::uint32_t i = 0; i < cdal_hook_count(); ++i) {
+            cdal_hook_info h{};
+            h.struct_size = sizeof h;
+            if (cdal_hook_at(i, &h) != CDAL_OK) return false;
+            if (h.handle && h.target == site && h.id == id && h.owner &&
+                !std::strcmp(h.owner, "PSM")) return true;
+        }
+        return false;
+    };
+    namespace ids = cdal::ids;
+    report("Reserve observer", installed(ids::ClientFrameEventCallMercenaryReservedSlot::Slot1_AfterSpawn));
+    report("Village branch", installed(ids::DragonSummon::VillageRestrict_Branch));
+    report("Roof branch", installed(ids::DragonSummon::RoofRestrict_Test));
+    report("Town diagnostic", installed(ids::ConditionData_IsVehicleAllowedInEnteredRegion::Evaluate) &&
+           installed(ids::TrocTrRideOffByServerAck::Receive_RideOffCall));
     report("Item gain", PackedItemGainAvailable());
     // This diagnostic exits with the fixture image still mapped so that all
     // installed callbacks remain backed by it through process teardown.

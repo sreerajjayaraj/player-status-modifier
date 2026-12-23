@@ -232,10 +232,10 @@ bool VerifyBreathGauge(std::uintptr_t root, std::uintptr_t sample, std::uintptr_
         VehicleBytes(root, sample - 0x60, {0x4c,0x8b,0x86,0xb0,0x01,0,0});
 }
 
-constexpr std::uintptr_t BreathCharacterGroupOffset(std::string_view build) noexcept {
-    if (build == "1.0.0.3850") return 0x3A6;
-    if (build == "1.0.0.3999" || build == "1.0.0.4014") return 0x3AE;
-    return 0;
+// The exact database selects the CharacterInfo layout. The paired bank
+// checks below still require a reciprocal group, selector and native status.
+constexpr bool KnownBreathGroup(bool exact, std::uint64_t value) noexcept {
+    return exact && (value == 0x3A6 || value == 0x3AE);
 }
 
 void InstallOxygen() {
@@ -265,11 +265,6 @@ void InstallOxygen() {
         Disable(oxygen_feature, "public stat-entry stride unavailable");
         return;
     }
-    const auto character_group_offset = cdal_build_matched() ? BreathCharacterGroupOffset(cdal::build()) : 0;
-    if (!character_group_offset) {
-        Disable(oxygen_feature, "Breath callback layout requires an exact verified executable build");
-        return;
-    }
     const auto manager = cdal::value(ids::WorldSystem::ActorManager);
     const auto rate_kind = cdal::value(ids::StatusInfo::RegenerateType);
     const auto native_index = cdal::value(ids::StatusInfo::GroupMappingIndex);
@@ -295,7 +290,7 @@ void InstallOxygen() {
     const auto delta_site = cdal::address(ids::StatEntry::ImmediateDelta_Hook);
     const auto bounded = cdal::address(cdal::ids::StatEntry::SetCurrentBody_BoundedWrite);
     if (!PackedActorAvailable() || manager != 0x30 || rate_kind != 0x16 || native_index != 0x28 ||
-        actor_group != character_group_offset || group_map != 0x50 ||
+        !actor_group || !KnownBreathGroup(cdal_build_matched(), *actor_group) || group_map != 0x50 ||
         !ResolveActorOffsets(addresses.offsets) || !ImageData(addresses.world) ||
         !ImageData(addresses.characters) || !ImageData(addresses.groups) || !ImageData(addresses.statuses) ||
         !VerifyBreathGauge(root, sample, gauge) ||

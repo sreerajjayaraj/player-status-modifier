@@ -2,7 +2,7 @@
 
 ## CDAL edition
 
-[Preview 2.50 source, build steps and verification](cdal/). On Steam 1.0.0.4090, item gain, mount controls and Oxygen remain disabled.
+[Preview 2.51 source and verification](cdal/) for Steam 2.07.03. Inventory gain, Oxygen and owned mount checks passed offline. Gameplay verification is pending.
 
 ## Standalone source for 2.05.01
 

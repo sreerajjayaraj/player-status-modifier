@@ -152,10 +152,6 @@ bool ImageData(std::uintptr_t address) {
         !(info.Protect & (PAGE_GUARD | PAGE_NOACCESS)) && !ExecutableImageAddress(image, address);
 }
 
-bool ExactVehicleBuild(const char* build) {
-    return cdal_build_matched() && cdal::build() == build;
-}
-
 bool VehicleCode(std::uintptr_t owner, std::uintptr_t address, std::size_t size) noexcept {
     if (!owner || !address || !size || size > 16 || address > UINTPTR_MAX - size) return false;
     const auto image = GetModuleHandleW(nullptr);

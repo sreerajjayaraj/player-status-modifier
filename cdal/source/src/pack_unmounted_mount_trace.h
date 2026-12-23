@@ -33,6 +33,9 @@ std::size_t unmounted_refusal_count = 0;
 unsigned unmounted_reserve_logs = 0;
 thread_local NativeMountRequest unmounted_request{};
 std::atomic<bool> blackstar_village_ready{false};
+// The release store to blackstar_village_ready publishes this selection.
+// In the expanded frame EBX holds a row sentinel. The actor is saved at RBP-0x40.
+bool blackstar_frame_actor = false;
 std::atomic<bool> blackstar_roof_ready{false};
 std::atomic<bool> blackstar_placement_ready{false};
 std::uintptr_t blackstar_roof_error = 0;
@@ -385,8 +388,12 @@ void ApplyBlackstarVillageSummon(cdal_context& ctx) noexcept {
     const PreserveCallbackStatus status;
     if (!blackstar_village_ready.load(std::memory_order_acquire)) return;
     const auto selected = blackstar_summon_selection;
+    if (!selected.frame || ctx.rbp != selected.frame) return;
+    std::uintptr_t actor = ctx.rbx;
+    if (blackstar_frame_actor &&
+        (ctx.rbp < 0x10040 || !ReadField(ctx.rbp - 0x40, 0, actor))) return;
     const auto flags = vehicle::BlackstarVillageBranchFlags(ctx.rflags, static_cast<std::uint8_t>(ctx.rax),
-        selected, {ctx.rbp, ctx.rbx, ctx.rdi, static_cast<std::uint16_t>(ctx.rsi)});
+        selected, {ctx.rbp, actor, ctx.rdi, static_cast<std::uint16_t>(ctx.rsi)});
     if (flags == ctx.rflags) return;
     const auto config = GetConfig();
     if (!config.general.enabled || !config.dragon_limit.village_summon) return;
@@ -472,6 +479,16 @@ void ApplyBlackstarRoofSummon(cdal_context& ctx) noexcept {
     }
 }
 
+// Infer the known frame from the exact CDAL owner and continuation.
+constexpr std::uint8_t ReserveFrameSlot(bool exact, std::uintptr_t owner, std::uintptr_t site) noexcept {
+    if (!exact || !owner || site <= owner) return 0;
+    switch (site - owner) {
+    case 0x284: return 0xA8;
+    case 0x285: return 0x88;
+    default: return 0;
+    }
+}
+
 void InstallUnmountedTrace() {
     cdal::Feature unmounted_health_feature{"PSM", "Unmounted mount Health diagnostic"};
     std::string reason;
@@ -487,15 +504,18 @@ void InstallUnmountedTrace() {
     }
     const auto owner = cdal::address(reserved_mount::Slot1);
     const auto site = cdal::address(reserved_mount::Slot1_AfterSpawn);
-    // The exact 4014 reserve observer keeps the same callback frame as 3999.
-    const bool expanded_reserve = ExactVehicleBuild("1.0.0.3999") || ExactVehicleBuild("1.0.0.4014");
-    const auto reserve_result_offset = expanded_reserve ? 0x284u : 0x285u;
+    const auto frame_slot = ReserveFrameSlot(cdal_build_matched(), owner, site);
+    if (!frame_slot) {
+        Disable(unmounted_health_feature, "unknown reserve frame for CDAL owner and continuation");
+        return;
+    }
+    const auto reserve_result_offset = site - owner;
     const auto lock = cdal::address(ids::ReadLockScope::Acquire);
     const auto lookup = cdal::address(ids::pa::ClientActorManager::Slot5);
     unmounted_client_normal = cdal::address(ids::pa::ClientNormalInGameActor::vftable);
     unmounted_client_child = cdal::address(ids::pa::ClientChildOnlyInGameActor::vftable);
     if (!ImageData(unmounted_client_normal) || !ImageData(unmounted_client_child) ||
-        !owner || site != owner + reserve_result_offset || !lock || !lookup ||
+        !lock || !lookup ||
         !MountWitness(owner, 0x15, {0x48,0x8d,0xac,0x24,0xe0,0xfe,0xff,0xff,
                                        0x48,0x81,0xec,0x20,0x02,0,0}) ||
         !MountWitness(owner, 0x78, {0x48,0x8d,0x54,0x24,0x50}) || // Owner scope result, actor at RSP+0x58.
@@ -503,7 +523,7 @@ void InstallUnmountedTrace() {
         !MountWitness(owner, 0x151, {0x3b,0x58,0x60}) ||
         !MountWitness(owner, reserve_result_offset - 0x18, {0x4c,0x8b,0xf0,0x0f,0xb7,0x70,0x24,0x48,0x8b,0x78,0x28}) ||
         !MountWitness(owner, reserve_result_offset, {0x45,0x8b,0x76,0x50,0x48,0x8b,0x4d,
-                     static_cast<std::uint8_t>(expanded_reserve ? 0xA8 : 0x88),0x48,0x8b,0x01,0xb2,0x01,0xff,0x50,0x20}) ||
+                     frame_slot,0x48,0x8b,0x01,0xb2,0x01,0xff,0x50,0x20}) ||
         !NativeCallTargets(owner, site - 0x2E, lock) ||
         !NativeCallTargets(owner, site + 0x22, lookup)) {
         Disable(unmounted_health_feature, "native reserve ownership instructions did not verify");
@@ -531,16 +551,29 @@ void InstallBlackstarVillageSummon() {
         return;
     }
     const auto owner = cdal::address(reserved_mount::Slot1);
-    if (!ExactVehicleBuild("1.0.0.3850") || !unmounted_trace_ready.load(std::memory_order_acquire) || !owner ||
-        cdal::address(ids::DragonSummon::VillageRestrict_Branch) != owner + 0x7DB ||
-        !MountWitness(owner, 0x15, {0x48,0x8d,0xac,0x24,0xe0,0xfe,0xff,0xff,0x48,0x81,0xec,0x20,0x02,0x00,0x00}) ||
-        !MountWitness(owner, 0x3E, {0x48,0x8b,0x38,0x48,0x89,0x7d,0x80}) ||
-        !MountWitness(owner, 0x4F5, {0x48,0x8b,0x5d,0x80}) ||
-        !MountWitness(owner, 0x575, {0x48,0x8b,0x5d,0x80}) ||
-        !MountWitness(owner, 0x65C, {0x48,0x8b,0x5d,0x80}) ||
-        !MountWitness(owner, 0x6C9, {0x81,0xfe,0xff,0xff,0x00,0x00}) ||
-        !MountWitness(owner, 0x7D3, {0xff,0x90,0xb0,0x02,0x00,0x00,0x84,0xc0,0x0f,0x84,0xe8,0xfe,0xff,0xff}) ||
-        !MountWitness(owner, 0x7E1, {0x45,0x89,0x7d,0x00})) {
+    const auto branch = cdal::address(ids::DragonSummon::VillageRestrict_Branch);
+    const bool reserved = unmounted_trace_ready.load(std::memory_order_acquire) && owner &&
+        cdal_build_matched() && branch > owner;
+    const bool legacy = reserved && branch - owner == 0x7DB &&
+        cdal::address(reserved_mount::Slot1_AfterSpawn) == owner + 0x285 &&
+        MountWitness(owner, 0x3E, {0x48,0x8b,0x38,0x48,0x89,0x7d,0x80}) &&
+        MountWitness(owner, 0x4F5, {0x48,0x8b,0x5d,0x80}) &&
+        MountWitness(owner, 0x575, {0x48,0x8b,0x5d,0x80}) &&
+        MountWitness(owner, 0x65C, {0x48,0x8b,0x5d,0x80}) &&
+        MountWitness(owner, 0x6C9, {0x81,0xfe,0xff,0xff,0x00,0x00}) &&
+        MountWitness(owner, 0x7D3, {0xff,0x90,0xb0,0x02,0x00,0x00,0x84,0xc0,0x0f,0x84,0xe8,0xfe,0xff,0xff}) &&
+        MountWitness(owner, 0x7E1, {0x45,0x89,0x7d,0x00});
+    // Both JE paths rejoin the row validation. Check the actual destination
+    // and the argument setup before trusting the expanded frame.
+    const bool expanded = reserved && branch - owner == 0x7EB &&
+        cdal::address(reserved_mount::Slot1_AfterSpawn) == owner + 0x284 &&
+        MountWitness(owner, 0x3E, {0x48,0x8b,0x38,0x48,0x89,0x7d,0xc0}) &&
+        MountWitness(owner, 0x673, {0xbb,0xff,0xff,0x00,0x00,0x48,0x8b,0x45,0x08}) &&
+        MountWitness(owner, 0x6D9, {0x3b,0xf3,0x0f,0x84,0x49,0x08,0,0}) &&
+        MountWitness(owner, 0x7D0, {0x48,0x8b,0x45,0xc0,0x48,0x8b,0x40,0x68,0x48,0x8b,0x48,0x20,0x48,0x8b,0x01}) &&
+        MountWitness(owner, 0x7DF, {0x4c,0x8b,0x45,0xa8,0xff,0x90,0xb0,0x02,0,0,0x84,0xc0}) &&
+        MountWitness(owner, 0x7EB, {0x0f,0x84,0xe8,0xfe,0xff,0xff,0x45,0x89,0x7d,0x00});
+    if (!legacy && !expanded) {
         Disable(blackstar_village_feature, "native owned-slot village branch did not verify");
         return;
     }
@@ -551,6 +584,7 @@ void InstallBlackstarVillageSummon() {
         return;
     }
     hook.release();
+    blackstar_frame_actor = expanded;
     blackstar_village_ready.store(true, std::memory_order_release);
     blackstar_village_feature.on();
     Log("mount: owned Blackstar village summon option ready");
@@ -569,14 +603,19 @@ bool BlackstarRefusalLoad(std::uintptr_t owner, std::uintptr_t offset, std::uint
     return site + 6 + displacement == expected;
 }
 
-std::uintptr_t VerifyBlackstarPlacement(std::uintptr_t owner, std::uintptr_t placement) {
-    // Exact 3850 Slot1 frame: the independent placement call writes [RBP+0x180].
-    // The observer belongs at the first instruction of the call's continuation.
-    constexpr std::uintptr_t kPlacementCall = 0x95A;
-    const auto call = owner + kPlacementCall;
+std::uintptr_t VerifyBlackstarPlacement(std::uintptr_t owner, std::uintptr_t placement, bool expanded) {
+    // Both layouts pass the independent placement result at [RBP+0x180].
+    // The observer is read-only and starts at the call continuation.
+    const auto offset = expanded ? 0x96Au : 0x95Au;
+    const auto call = owner + offset;
     const auto result = call + 5;
-    if (!MountWitness(owner, 0x933, {0x48,0x8b,0x5d,0x80}) ||
-        !MountWitness(owner, kPlacementCall - 11, {0x48,0x8d,0x95,0x80,0x01,0,0,0x48,0x8b,0x49,0x68}) ||
+    const bool frame = expanded
+        ? MountWitness(owner, 0x943, {0x48,0x8b,0x45,0xc0,0x48,0x8b,0x48,0x68}) &&
+          MountWitness(owner, 0x958, {0x4c,0x8b,0x85,0x78,0x01,0,0}) &&
+          MountWitness(owner, 0x97D, {0x41,0x89,0x45,0x00})
+        : MountWitness(owner, 0x933, {0x48,0x8b,0x5d,0x80});
+    if (!frame ||
+        !MountWitness(owner, offset - 11, {0x48,0x8d,0x95,0x80,0x01,0,0,0x48,0x8b,0x49,0x68}) ||
         !NativeCallTargets(owner, call, placement) ||
         !VehicleBytes(owner, result, {0x8b,0x85,0x80,0x01,0,0,0x85,0xc0,0x0f,0x84,0xc1,0,0,0})) {
         return 0;
@@ -596,8 +635,8 @@ void InstallBlackstarRoofSummon() {
         Disable(blackstar_roof_feature, reason);
         return;
     }
-    if (!ExactVehicleBuild("1.0.0.3850") || !unmounted_trace_ready.load(std::memory_order_acquire)) {
-        Disable(blackstar_roof_feature, "verified exact 3850 reserve ownership and summon frame required");
+    if (!cdal_build_matched() || !unmounted_trace_ready.load(std::memory_order_acquire)) {
+        Disable(blackstar_roof_feature, "verified reserve ownership and summon frame required");
         return;
     }
     const auto owner = cdal::address(reserved_mount::Slot1);
@@ -608,10 +647,19 @@ void InstallBlackstarRoofSummon() {
     const auto indoor = cdal::address(cdal::ids::DragonSummon::IndoorRefusalCode);
     const auto region = cdal::address(cdal::ids::DragonSummon::RegionRefusalCode);
     const auto gate = cdal::address(ids::DragonSummon::RoofRestrict_Test);
-    const auto result = VerifyBlackstarPlacement(owner, placement);
-    if (!result || !owner || gate != owner + 0x73A ||
-        !MountWitness(owner, 0x72E, {0xff,0x90,0x48,0x01,0,0,0x8b,0x9d,0x80,0x01,0,0,0x85,0xdb}) ||
-        !MountWitness(owner, 0x73C, {0x0f,0x84,0xcf,0x01,0,0}) ||
+    const auto reserve = cdal::address(reserved_mount::Slot1_AfterSpawn);
+    const bool legacy = owner && gate == owner + 0x73A && reserve == owner + 0x285 &&
+        MountWitness(owner, 0x72E, {0xff,0x90,0x48,0x01,0,0,0x8b,0x9d,0x80,0x01,0,0,0x85,0xdb}) &&
+        MountWitness(owner, 0x73C, {0x0f,0x84,0xcf,0x01,0,0});
+    const bool expanded = owner && gate == owner + 0x742 && reserve == owner + 0x284 &&
+        MountWitness(owner, 0x3E, {0x48,0x8b,0x38,0x48,0x89,0x7d,0xc0}) &&
+        MountWitness(owner, 0x70A, {0x48,0x8b,0x44,0x24,0x58,0x48,0x8b,0x48,0x68,0x48,0x8b,0x89,0x10,0x01,0,0}) &&
+        MountWitness(owner, 0x728, {0x4c,0x8b,0x4d,0xc0,0x4c,0x8b,0xc7,0x48,0x8d,0x95,0x80,0x01,0,0}) &&
+        MountWitness(owner, 0x736, {0xff,0x90,0x48,0x01,0,0,0x8b,0x9d,0x80,0x01,0,0,0x85,0xdb}) &&
+        MountWitness(owner, 0x744, {0x0f,0x84,0xd7,0x01,0,0}) &&
+        MountWitness(owner, 0x921, {0x4c,0x89,0x7d,0xb0,0x4c,0x89,0x7d,0xb8});
+    const auto result = (legacy || expanded) ? VerifyBlackstarPlacement(owner, placement, expanded) : 0;
+    if (!result ||
         !BlackstarRefusalLoad(evaluator, 0x23B, roof) ||
         !BlackstarRefusalLoad(evaluator, 0x1DE, indoor) ||
         !BlackstarRefusalLoad(actor_validator, 0x17D, region) ||

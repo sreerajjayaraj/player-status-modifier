@@ -1434,13 +1434,19 @@ int main() {
     config.ship_healing.enabled = true;
     config.ship_healing.multiplier = 100;
     config.oxygen_unlimited = true;
-    Check(psm::BreathCharacterGroupOffset("1.0.0.3850") == 0x3A6 &&
-          psm::BreathCharacterGroupOffset("1.0.0.3999") == 0x3AE,
-          "Oxygen keeps both verified legacy and expanded CharacterInfo layouts");
-    Check(psm::BreathCharacterGroupOffset("1.0.0.4014") == 0x3AE,
-          "Steam 4014 selects the stock expanded Oxygen CharacterInfo layout");
-    Check(psm::BreathCharacterGroupOffset("1.0.0.4015") == 0,
-          "Oxygen refuses unknown layouts even when a public offset exists");
+    Check(psm::KnownBreathGroup(true, 0x3A6) && psm::KnownBreathGroup(true, 0x3AE),
+          "Oxygen accepts both proven exact CDAL group offsets");
+    Check(!psm::KnownBreathGroup(false, 0x3AE) && !psm::KnownBreathGroup(true, 0x3AF) &&
+          !psm::KnownBreathGroup(true, 0x1000003AEull),
+          "Oxygen rejects inferred, changed and truncated group offsets");
+    Check(psm::ReserveFrameSlot(true, 0x1000, 0x1284) == 0xA8 &&
+          psm::ReserveFrameSlot(true, 0x1000, 0x1285) == 0x88,
+          "Reserve actor uses the frame paired to its exact owner and return");
+    Check(!psm::ReserveFrameSlot(false, 0x1000, 0x1284) &&
+          !psm::ReserveFrameSlot(true, 0x1000, 0x1286) &&
+          !psm::ReserveFrameSlot(true, 0, 0x284) &&
+          !psm::ReserveFrameSlot(true, UINTPTR_MAX - 3, 0x280),
+          "Reserve frame rejects unmatched, unknown, absent and wrapped owners");
     CheckVehicleInfoLayout();
     CheckShip();
     CheckMountTrace();
