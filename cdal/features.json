@@ -1,0 +1,540 @@
+{
+  "name": "Player Status Modifier (Updated)",
+  "features": [
+    {
+      "name": "Current actor ownership",
+      "core": true,
+      "ids": [
+        "WorldSystem::sInstance",
+        "WorldSystem::ActorManager",
+        "ClientUserActor::ControlledActorOffset",
+        "Actor::Components",
+        "ActorComponents::Status",
+        "CommonStatusActorComponent::StatContainer",
+        "Actor::Key",
+        "StatusComponent::StatEntries",
+        "StatEntry::Current",
+        "StatEntry::Max",
+        "StatEntry::Overcap",
+        "Actor::ControlToken",
+        "Actor::LocalControlFlag",
+        "pa::ClientUserActor::vftable",
+        "pa::ClientChildOnlyInGameActor::vftable",
+        "pa::ClientNormalInGameActor::vftable",
+        "pa::ServerChildOnlyInGameActor::vftable",
+        "ServerActor::HasStateCounter",
+        "ServerActor::StateCounterSourceLoad"
+      ]
+    },
+    {
+      "name": "A.T.A.G. mount and driver resource diagnostic",
+      "ids": [
+        "StatusComponent::ApplySkillResources",
+        "SkillInfo::UseResourceStatList",
+        "SkillInfo::UseDriverResourceStatList",
+        "UseResourceStat::StatusInfo",
+        "UseResourceStat::IsRegen",
+        "UseResourceStat::VaryStatAmount",
+        "Actor::AcquireRiderBySeat",
+        "StatEntry::Stride",
+        "StatusComponent::ApplySkillOwnerAndDriverResources",
+        "StatusComponent::ApplySkillOwnerAndDriverResources_OwnerCall",
+        "StatusComponent::ApplySkillOwnerAndDriverResources_DriverCall"
+      ]
+    },
+    {
+      "name": "Blackstar town dismount diagnostic",
+      "ids": [
+        "ConditionData_IsVehicleAllowedInEnteredRegion::Evaluate",
+        "VehicleRegion::ContainsRelatedKey",
+        "TrocTrRideOffByServerAck::Receive",
+        "TrocTrRideOffByServerAck::Receive_RideOffCall"
+      ]
+    },
+    {
+      "name": "Mount Health settlement return",
+      "ids": [
+        "StatusComponent::ApplyHpDelta",
+        "StatusComponent::ApplyHpDelta_Prepared",
+        "StatusComponent::ApplyHpDelta_AfterMutationCall"
+      ]
+    },
+    {
+      "name": "Incoming damage, outgoing damage and resistance",
+      "ids": [
+        "StatusComponent::ApplyHpDelta",
+        "StatusComponent::ApplyStatDelta",
+        "StatusComponent::GetStatEntry",
+        "StatEntry::ApplyDelta",
+        "StatEntry::GetValueAt",
+        "StatEntry::SetCurrentBody",
+        "StatEntry::ApplyDelta_AfterSetCurrent",
+        "StatusComponent::ApplyStatDelta_ApplyHpCall",
+        "StatusComponent::ApplyHpDelta_Prepared",
+        "StatusComponent::ApplyHpDelta_AfterMutationCall",
+        "StatusComponent::ApplySpiritDelta"
+      ]
+    },
+    {
+      "name": "Grounded Force Palm server update debit",
+      "ids": [
+        "TrocTrUpdateRegenerateServerStatRepeatTimer::Execute",
+        "StatChange::ApplyByKey",
+        "GameClock::GetMilliseconds",
+        "StatusComponent::ApplyKeyedDelta",
+        "StatusComponent::ApplyKeyedDelta_ApplySpiritCall",
+        "StatusComponent::ApplyStatDelta",
+        "StatusInfo::sTable"
+      ]
+    },
+    {
+      "name": "Grounded Force Palm",
+      "ids": [
+        "pa::uiCommonScript::UIGamePlayControlRootStatusGauge::Slot36",
+        "WorldSystem::sInstance",
+        "StatusComponent::GetStatEntry",
+        "StatEntry::ApplyDelta",
+        "StatusComponent::ApplySpiritDelta",
+        "StatusComponent::ApplySpiritDelta_CostArguments",
+        "pa::uiCommonScript::UIGamePlayControlRootStatusGauge::Slot36_GaugeActionCall",
+        "UIGamePlayControlRootStatusGauge::UpdateSpiritActionGauge",
+        "CharacterInfo::ReadStaticStatusForActor",
+        "CharacterStaticStatus::Table",
+        "CharacterStaticStatus::Lookup",
+        "ConditionData_CheckActionSkillKey::Evaluate",
+        "Actor::IsGrounded",
+        "Actor::Key",
+        "CommonStatusActorComponent::DeadFlag",
+        "CommonStatusActorComponent::CharacterInfoRow",
+        "WorldSystem::ActorManager",
+        "ClientUserActor::ControlledActorOffset",
+        "Actor::ControlToken",
+        "Actor::LocalControlFlag",
+        "GroundedPhysics::SupportObject",
+        "GroundedPhysics::ContactObject",
+        "GroundedSupport::SupportPresent",
+        "GroundedSupport::ActiveSupportId",
+        "GroundedSupport::AlternateSupport",
+        "GroundedContact::Touching",
+        "GroundedContact::State"
+      ]
+    },
+    {
+      "name": "Wild Rock Honey lower receipt trace",
+      "ids": [
+        "Inventory::PlanAndInsertItems"
+      ]
+    },
+    {
+      "name": "Native storage transfer gain",
+      "ids": [
+        "InventoryTransfer::DispatchStorageItemMove",
+        "InventoryTransfer::PrepareInsertRecords",
+        "Inventory::PlanAndInsertItems",
+        "Inventory::GetHolder",
+        "Inventory::InsertIntoHolder",
+        "ItemInfo::Lookup",
+        "ItemInfoManager::sInstance",
+        "ItemInfo::MaxStackCount",
+        "InventoryItem::Stride",
+        "InventoryItem::Row",
+        "InventoryItem::Amount",
+        "ItemPushInventory::DestinationActor",
+        "ItemPushInventory::InputGroups",
+        "ItemPushInventory::InputGroupCount",
+        "ItemPushInventory::PlannedRecordCount",
+        "ItemPushInventory::Mode",
+        "ItemPopInventory::SourceActor",
+        "ItemPopInventory::SourceRecords",
+        "ItemPopInventory::SourceRecordCount",
+        "MoveItemBehavior_InventoryToOtherInventory::PopSubobject",
+        "MoveItemBehavior_InventoryToOtherInventory::PushSubobject",
+        "StandaloneStorageTransfer::PopFromPush",
+        "InventoryInsertInputGroup::Stride",
+        "InventoryInsertInputGroup::Items",
+        "InventoryInsertInputGroup::ItemCount",
+        "InventoryTransfer::ApplyNonType2Branch",
+        "InventoryOperation::RemoveSlotRecords",
+        "InventoryTransfer::ApplyInsertRecords",
+        "InventoryBucket::WriteOrMergeItem",
+        "InventoryTransfer::ApplyNonType2Branch_PlanCall",
+        "InventoryTransfer::ApplyNonType2Branch_MoveDispatchCall",
+        "InventoryTransfer::DispatchStorageItemMove_PlanCall",
+        "pa::ItemPushInventory::vftable",
+        "pa::ItemPopInventory::vftable",
+        "pa::MoveItemBehavior_InventoryToOtherInventory::vftable"
+      ]
+    },
+    {
+      "name": "Loot and purchases",
+      "ids": [
+        "Inventory::GetHolder",
+        "Inventory::InsertIntoHolder",
+        "InventoryTransfer::PrepareInsertRecords"
+      ]
+    },
+    {
+      "name": "Bug catch and shop delivery contexts",
+      "ids": [
+        "InventoryReceipt::PrepareCheckedTransaction",
+        "InventoryReceipt::PrepareCheckedTransaction_PlanCall",
+        "InventoryReceipt::PrepareCheckedTransaction_RemovePlanCall",
+        "InventoryReceipt::PushOperation",
+        "InventoryReceipt::PopOperation",
+        "LootCatch::ProcessCatchReceipt",
+        "LootCatch::ProcessCatchReceipt_CheckedReceiptCall",
+        "Shop::ProcessReorderReceipt",
+        "Shop::ProcessReorderReceipt_CheckedReceiptCall",
+        "Shop::ProcessBuyReceipt",
+        "Shop::ProcessBuyReceipt_CheckedReceiptCall",
+        "LootCatch::QuantityReady",
+        "Inventory::InsertIntoHolder",
+        "InventoryTransfer::PrepareInsertRecords"
+      ]
+    },
+    {
+      "name": "Retail shop delivery",
+      "ids": [
+        "RetailShop::ExecuteBuy",
+        "RetailShop::SubmitPurchase",
+        "RetailShop::SubmitPurchase_CheckedReceiptCall",
+        "RetailShop::SubmitPurchase_CommitCall",
+        "RetailShop::ExecuteBuy_SubmitCall",
+        "RetailShop::ExecuteBuy_VendorStockCall",
+        "RetailShop::CommitPurchase_DebitCall",
+        "RetailShop::CommitPurchase_DeliveryCall",
+        "InventoryReceipt::PrepareCheckedTransaction",
+        "RetailShop::CommitPurchase",
+        "RetailShop::UpdateVendorStock",
+        "InventoryOperation::RemoveSlotRecords",
+        "InventoryTransfer::ApplyInsertRecords"
+      ]
+    },
+    {
+      "name": "Wrapped retail shop delivery",
+      "ids": [
+        "DirectShop::DispatchBuy",
+        "RetailShop::SubmitPurchase",
+        "RetailShop::UpdateVendorStock",
+        "pa::ServerGimmickActorComponent::Slot99_Callee",
+        "DirectShop::DispatchBuy_WrappedRetailCall",
+        "DirectShop::DispatchBuy_WrappedRetailStockCall",
+        "pa::ServerGimmickActorComponent::Slot99_Callee_SubmitCall"
+      ]
+    },
+    {
+      "name": "World-timer item gain",
+      "ids": [
+        "WorldPickup::ProcessTimerReceipt",
+        "WorldPickup::ProcessTimerReceipt_CheckedReceiptCall",
+        "WorldPickup::ProcessTimerReceipt_CommitCall",
+        "InventoryReceipt::PrepareCheckedTransaction",
+        "RetailShop::CommitPurchase",
+        "RetailShop::CommitPurchase_DebitCall",
+        "RetailShop::CommitPurchase_DeliveryCall",
+        "InventoryOperation::RemoveSlotRecords",
+        "InventoryTransfer::ApplyInsertRecords"
+      ]
+    },
+    {
+      "name": "Direct shop delivery",
+      "ids": [
+        "DirectShop::ExecuteReorder",
+        "DirectShop::DispatchReorder",
+        "DirectShop::ExecuteBuy",
+        "DirectShop::DispatchBuy",
+        "InventoryTransfer::PrepareInsertRecords",
+        "InventoryTransfer::ApplyInsertRecords",
+        "DirectShop::ExecuteReorder_PrepareCall",
+        "DirectShop::ExecuteReorder_DeliveryCall",
+        "DirectShop::DispatchReorder_ExecuteCall",
+        "DirectShop::ExecuteBuy_PrepareCall",
+        "DirectShop::ExecuteBuy_DeliveryCall",
+        "DirectShop::DispatchBuy_ExecuteCall"
+      ]
+    },
+    {
+      "name": "Mount and special mount INI controls",
+      "ids": [
+        "StatusComponent::ApplyHpDelta",
+        "StatusComponent::ApplyStatDelta",
+        "StatDefinitions::StaminaSelector",
+        "StatEntry::ApplyDelta",
+        "StatEntry::SetCurrentBody",
+        "StatEntry::Stride",
+        "ClientFrameEventCallMercenaryReservedSlot::Slot1_AfterSpawn",
+        "Actor::AcquireRiderBySeat",
+        "StatusComponent::ApplyHpDelta_Prepared",
+        "StatEntry::SetCurrentBody_BoundedWrite",
+        "StatEntry::SetCurrentBody_BeforeBoundedStore"
+      ]
+    },
+    {
+      "name": "Mount resource settlement returns",
+      "ids": [
+        "StatEntry::ApplyDelta",
+        "StatEntry::SetCurrentBody",
+        "StatEntry::SetCurrentBody_BeforeBoundedStore",
+        "StatEntry::ApplyDelta_UnchangedEpilogue",
+        "StatEntry::SetCurrentBody_ResultEpilogue"
+      ]
+    },
+    {
+      "name": "Native Spirit debit gauge feedback",
+      "ids": [
+        "StatusComponent::ApplyKeyedDelta",
+        "StatusComponent::ApplyKeyedDelta_ApplySpiritCall"
+      ]
+    },
+    {
+      "name": "Spirit passive recovery lockout",
+      "ids": [
+        "StatEntry::GetValueAt",
+        "StatEntry::EvaluatedRateCoefficient_Hook",
+        "StatEntry::ApplyDelta",
+        "StatEntry::SetCurrentBody",
+        "StatEntry::SetCurrentBody_BeforeBoundedStore"
+      ]
+    },
+    {
+      "name": "Stamina combat HUD feedback and resource trace",
+      "ids": [
+        "pa::uiCommonScript::UIGamePlayControlCommon_StatGauge::RefreshValues",
+        "StatusComponent::GetValueByKey",
+        "StatEntry::ApplyDelta",
+        "StatEntry::SetCurrentBody",
+        "pa::uiCommonScript::UIGamePlayControlCommon_StatGauge::RefreshValues_GaugeWithFloor",
+        "pa::uiCommonScript::UIGamePlayControlCommon_StatGauge::RefreshValues_GaugeWithoutFloor",
+        "pa::uiCommonScript::UIGamePlayControlCommon_StatGauge::RefreshValues_GaugeExplicit",
+        "pa::uiCommonScript::UIGamePlayControlCommon_StatGauge::RefreshValues_GaugeExplicitAlternate",
+        "StatEntry::SetCurrentBody_BeforeBoundedStore",
+        "StatEntry::ApplyDelta_AfterSetCurrent",
+        "StatusComponent::ApplySpiritDelta"
+      ]
+    },
+    {
+      "name": "Spirit gauge refresh",
+      "ids": [
+        "pa::uiCommonScript::UIGamePlayControlCommon_StatGauge::RefreshValues",
+        "UIGamePlayControlRootStatusGauge::UpdateSpiritActionGauge",
+        "UIGamePlayControlRootStatusGauge::UpdateSpiritActionGauge_RefreshGate"
+      ]
+    },
+    {
+      "name": "Health native recovery",
+      "ids": [
+        "StatusComponent::GetStatEntry",
+        "StatusComponent::GetStatEntry_Hook",
+        "StatusComponent::StatEntries",
+        "StatEntry::Stride",
+        "StatDefinitions::ClientRoot",
+        "StatDefinitions::ServerRoot",
+        "StatDefinitions::HpSelector",
+        "StatEntry::GetValueAt",
+        "StatEntry::EvaluatedRateCoefficient_Hook",
+        "StatEntry::ApplyDelta",
+        "StatEntry::ImmediateDelta_Hook"
+      ]
+    },
+    {
+      "name": "Stamina native rate and delta",
+      "ids": [
+        "StatusComponent::GetStatEntry",
+        "StatusComponent::GetStatEntry_Hook",
+        "StatusComponent::StatEntries",
+        "StatEntry::Stride",
+        "StatDefinitions::ClientRoot",
+        "StatDefinitions::ServerRoot",
+        "StatDefinitions::StaminaSelector",
+        "StatusInfoManager::ValidateAndCacheRows",
+        "StatusInfoManager::ValidateAndCacheRows_StaminaSelectorFailStore",
+        "StatEntry::GetValueAt",
+        "StatEntry::EvaluatedRateCoefficient_Hook",
+        "StatEntry::ApplyDelta",
+        "StatEntry::ImmediateDelta_Hook"
+      ]
+    },
+    {
+      "name": "Spirit native rate and delta",
+      "ids": [
+        "StatusComponent::GetStatEntry",
+        "StatusComponent::GetStatEntry_Hook",
+        "StatusComponent::StatEntries",
+        "StatEntry::Stride",
+        "StatDefinitions::ClientRoot",
+        "StatDefinitions::ServerRoot",
+        "StatDefinitions::SpiritSelector",
+        "StatusInfoManager::ValidateAndCacheRows",
+        "StatusInfoManager::ValidateAndCacheRows_SpiritSelectorFailStore",
+        "StatEntry::GetValueAt",
+        "StatEntry::EvaluatedRateCoefficient_Hook",
+        "StatEntry::ApplyDelta",
+        "StatEntry::ImmediateDelta_Hook"
+      ]
+    },
+    {
+      "name": "Unmounted mount Health diagnostic",
+      "ids": [
+        "ClientFrameEventCallMercenaryReservedSlot::Slot1",
+        "ClientFrameEventCallMercenaryReservedSlot::Slot1_AfterSpawn",
+        "pa::ClientNormalInGameActor::vftable",
+        "pa::ClientChildOnlyInGameActor::vftable",
+        "ReadLockScope::Acquire",
+        "pa::ClientActorManager::Slot5"
+      ]
+    },
+    {
+      "name": "Blackstar village summon",
+      "ids": [
+        "DragonSummon::VillageRestrict_Branch",
+        "ClientFrameEventCallMercenaryReservedSlot::Slot1",
+        "ClientFrameEventCallMercenaryReservedSlot::Slot1_AfterSpawn",
+        "CharacterInfoManager::sInstance",
+        "Actor::Key"
+      ]
+    },
+    {
+      "name": "Blackstar roof summon",
+      "ids": [
+        "DragonSummon::RoofRestrict_Test",
+        "ClientFrameEventCallMercenaryReservedSlot::Slot1",
+        "ClientFrameEventCallMercenaryReservedSlot::Slot1_AfterSpawn",
+        "CharacterInfoManager::sInstance",
+        "Actor::Key",
+        "Unclassified::FlightFreedomFunctionA",
+        "Unclassified::KeepTwoHandedWeaponSelectedFunctionA",
+        "DragonSummon::ValidateActorSummon",
+        "DragonSummon::RoofRefusalCode",
+        "DragonSummon::IndoorRefusalCode",
+        "DragonSummon::RegionRefusalCode"
+      ]
+    },
+    {
+      "name": "Mount Health diagnostic",
+      "ids": [
+        "WorldSystem::sInstance",
+        "WorldSystem::ActorManager",
+        "ClientUserActor::ControlledActorOffset",
+        "pa::ClientUserActor::vftable",
+        "pa::ClientChildOnlyInGameActor::vftable",
+        "pa::ServerChildOnlyInGameActor::vftable",
+        "pa::ServerNormalInGameActor::vftable",
+        "Actor::Components",
+        "ActorComponents::Status",
+        "Actor::Key",
+        "CommonStatusActorComponent::StatContainer",
+        "CommonStatusActorComponent::DeadFlag",
+        "CommonStatusActorComponent::CharacterInfoRow",
+        "CharacterInfoManager::sInstance",
+        "VehicleInfoManager::sInstance",
+        "Actor::GetVehicleKey",
+        "Actor::AcquireRiderBySeat",
+        "ServerMercenaryClan::Unsummon",
+        "CharacterInfo::ReadBinary",
+        "pa::uiCommonScript::UIGamePlayControlRootStatusGauge::Slot36",
+        "StatusComponent::GetValueByKey",
+        "StatusComponent::StatEntries",
+        "StatusComponent::ApplyHpDelta",
+        "StatusComponent::ApplyStatDelta",
+        "StatusComponent::GetStatEntry",
+        "StatEntry::Current",
+        "StatEntry::Max",
+        "StatEntry::Floor",
+        "StatEntry::Overcap",
+        "StatEntry::ApplyDelta",
+        "StatEntry::GetValueAt",
+        "StatEntry::SetCurrentBody",
+        "StatEntry::ApplyDelta_AfterSetCurrent",
+        "pa::uiCommonScript::UIGamePlayControlRootStatusGauge::Slot36_MountedActor",
+        "pa::uiCommonScript::UIGamePlayControlRootStatusGauge::Slot36_UnriddenActor",
+        "pa::uiCommonScript::UIGamePlayControlRootStatusGauge::Slot36_VehicleInfo",
+        "StatusComponent::GetValueByKey_HealthQuery",
+        "StatusComponent::ApplyHpDelta_Prepared",
+        "StatEntry::SetCurrentBody_BoundedWrite",
+        "StatEntry::SetCurrentBody_BeforeBoundedStore"
+      ]
+    },
+    {
+      "name": "Oxygen",
+      "ids": [
+        "WorldSystem::sInstance",
+        "WorldSystem::ActorManager",
+        "ClientUserActor::ControlledActorOffset",
+        "pa::ClientUserActor::vftable",
+        "pa::ClientChildOnlyInGameActor::vftable",
+        "pa::ServerChildOnlyInGameActor::vftable",
+        "Actor::Components",
+        "ActorComponents::Status",
+        "CommonStatusActorComponent::StatContainer",
+        "CharacterInfoManager::sInstance",
+        "StatusGroupInfo::sTable",
+        "StatusInfo::sTable",
+        "Actor::Key",
+        "CommonStatusActorComponent::DeadFlag",
+        "CommonStatusActorComponent::CharacterInfoRow",
+        "StatusComponent::StatEntries",
+        "StatEntry::Stride",
+        "StatEntry::Current",
+        "StatEntry::Max",
+        "StatEntry::Floor",
+        "StatEntry::Overcap",
+        "StatusInfo::RegenerateType",
+        "StatusInfo::GroupMappingIndex",
+        "CharacterInfo::StatusGroupInfo",
+        "StatusGroupInfo::RegeneratingEntryMap",
+        "pa::uiCommonScript::UIGamePlayControlRootStatusGauge::Slot36",
+        "StatusComponent::GetStatEntry",
+        "StatusComponent::GetStatEntry_Hook",
+        "StatEntry::GetValueAt",
+        "StatEntry::EvaluatedRateCoefficient_Hook",
+        "StatEntry::ApplyDelta",
+        "StatEntry::ImmediateDelta_Hook",
+        "StatEntry::SetCurrentBody",
+        "UiStatusGauge::SyncStatValue",
+        "pa::ServerStatusActorComponent::vftable",
+        "ServerStatusActorComponent::UpdateBoundaryTransitionSkills",
+        "pa::ServerStatusActorComponent::Slot102",
+        "pa::uiCommonScript::UIGamePlayControlRootStatusGauge::Slot36_BreathGaugeSample",
+        "StatEntry::SetCurrentBody_BoundedWrite"
+      ]
+    },
+    {
+      "name": "Ship healing",
+      "ids": [
+        "WorldSystem::sInstance",
+        "WorldSystem::ActorManager",
+        "ClientUserActor::ControlledActorOffset",
+        "pa::ClientUserActor::vftable",
+        "pa::ClientChildOnlyInGameActor::vftable",
+        "pa::ServerChildOnlyInGameActor::vftable",
+        "pa::ServerNormalInGameActor::vftable",
+        "Actor::Components",
+        "ActorComponents::Status",
+        "CommonStatusActorComponent::StatContainer",
+        "CharacterInfoManager::sInstance",
+        "GimmickInfoManager::sInstance",
+        "VehicleInfoManager::sInstance",
+        "Actor::GetVehicleKey",
+        "CharacterStaticStatus::Lookup",
+        "GimmickInfo::GetByRow",
+        "Actor::Key",
+        "CommonStatusActorComponent::DeadFlag",
+        "CommonStatusActorComponent::CharacterInfoRow",
+        "StatusComponent::StatEntries",
+        "StatEntry::Current",
+        "StatEntry::Max",
+        "StatEntry::Floor",
+        "StatEntry::Overcap",
+        "pa::uiCommonScript::UIGamePlayControlRootStatusGauge::Slot36",
+        "StatusComponent::GetValueByKey",
+        "StatEntry::SetCurrentBody",
+        "pa::uiCommonScript::UIGamePlayControlRootStatusGauge::Slot36_MountedActor",
+        "pa::uiCommonScript::UIGamePlayControlRootStatusGauge::Slot36_UnriddenActor",
+        "pa::uiCommonScript::UIGamePlayControlRootStatusGauge::Slot36_VehicleInfo",
+        "StatusComponent::GetValueByKey_HealthQuery",
+        "StatEntry::SetCurrentBody_BoundedWrite",
+        "StatusComponent::GetStatEntry"
+      ]
+    }
+  ]
+}

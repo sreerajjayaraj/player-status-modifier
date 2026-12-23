@@ -1,0 +1,7 @@
+/build*/
+*.log
+*.asi
+*.dll
+*.pdb
+*.exe
+*.cdal

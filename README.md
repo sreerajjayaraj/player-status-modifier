@@ -1,6 +1,10 @@
 # player-status-modifier
 
-## Current source for 2.05.01
+## CDAL edition
+
+[Preview 2.50 source, build steps and verification](cdal/). On Steam 1.0.0.4090, item gain, mount controls and Oxygen remain disabled.
+
+## Standalone source for 2.05.01
 
 [d217 sources and build steps](fix244-d217/BUILD.md) cover the Windows 1.0.0.3732 build. Prior snapshots are retained.
 

@@ -1,0 +1,132 @@
+CDAL and BSX Source-Available License
+Version 1.0, 2026-10-30
+SPDX-License-Identifier: LicenseRef-CDAL-BSX-Source-Available-1.0
+
+Copyright (c) 2026 Ratty123 and CDAL contributors
+
+1. Scope
+
+This licence applies to the CDAL and BSX code, SDK, tools, documentation and
+address database supplied with it, including compiled forms (the "Software"),
+to the extent the copyright holders may license them. It is a custom
+source-available licence, not an open-source licence. All rights not expressly
+granted below are reserved, subject to section 6.
+
+The project maintainer is Ratty123, maintaining https://github.com/cdal-dev/CDAL.
+An "official release" is a release published or expressly approved by that
+maintainer. Access to the repository does not by itself grant additional
+redistribution rights.
+
+2. Permissions granted without a separate request
+
+Subject to the conditions below, you receive a worldwide, non-exclusive,
+royalty-free licence to:
+
+a. Download, inspect, use, build, test and privately modify the Software for
+   your own use. Redistribution is permitted only as described below or with
+   written permission under section 3.
+
+b. Develop, use and distribute your own mods, plugins, scripts and compatible
+   tools that use CDAL or BSX through their APIs. Your own work may use your
+   chosen licence and need not disclose its source. This licence does not claim
+   ownership of your work or of site packs and data you independently create.
+
+c. As part of that integration, copy and distribute unmodified SDK headers
+   from include/cdal/ and bsx/include/bsx/, generated ID tables and the cdal.lib
+   import library as build dependencies of your work. Compile or link that SDK
+   code into your work, including CDAL's header-only implementation. Copy and
+   adapt code from examples/, bsx/examples/ and documentation examples for your
+   mods, plugins, scripts and compatible tools. Include or embed unmodified
+   official CDAL databases, including databases you compile from unmodified
+   official database sources. These exceptions do not permit distributing a
+   modified SDK implementation or exposing the copied implementation as a
+   separate or replacement CDAL/BSX library, runtime, hook manager, plugin
+   loader or script extender.
+
+d. Share complete official release archives as unchanged, standalone downloads,
+   retaining their filenames, contents and notices, identifying the original
+   project and linking to https://github.com/cdal-dev/CDAL. Downloading and
+   extracting official releases for installation or updating on an end user's
+   device, including through a mod manager, is permitted and is not repackaging
+   for redistribution.
+
+e. Clone or fork the source to study it, test it and prepare contributions to
+   this project. Share patches, source branches and test builds with the
+   maintainer and contribution reviewers for that purpose, including through
+   pull requests. This exception does not permit publishing an independently
+   maintained fork or modified release for general use. Nothing here limits
+   rights separately granted by the repository hosting service's terms.
+
+AI-assisted inspection and development are permitted within this licence.
+Using AI or other automated tools does not grant additional rights to copy,
+adapt or redistribute the Software, or waive the written-permission
+requirements in section 3.
+
+3. Redistribution requiring written permission
+
+Except for the specific permissions in section 2 and existing rights in
+section 6, obtain the project maintainer's written permission before you:
+
+- distribute modified, ported, renamed or rebranded versions of the Software,
+  in source or binary form;
+- distribute self-built CDAL/BSX runtimes, loaders or tools, even if built from
+  unmodified source;
+- repackage the Software, distribute only parts of an official package, or
+  bundle it into another installer, archive or product; or
+- copy or adapt its implementation into another distributed library, runtime,
+  hook manager, loader, script extender or other product beyond section 2(c).
+
+Ask through https://github.com/cdal-dev/CDAL/issues or contact Ratty123 through
+the project's support channel. State what you want to distribute and how.
+Permission must expressly cover the proposed redistribution; silence,
+repository access and acknowledgement of a message are not permission.
+
+4. Notices and attribution
+
+Keep the applicable copyright and attribution notices and include this licence
+with redistributed Software or substantial portions of it, including SDK code
+compiled into a mod. A licences file accompanying the mod is sufficient for
+compiled code. Preserve applicable third-party notices and licences. Additional
+permissions must accompany any redistribution that relies on them.
+
+Do not represent your own work or an unofficial build as an official CDAL/BSX
+release or imply endorsement. This licence grants no trademark rights beyond
+truthfully identifying the project and describing compatibility.
+
+5. Contributions
+
+When you intentionally submit a contribution for inclusion in CDAL or BSX, you
+grant the project maintainer a non-exclusive, worldwide, royalty-free licence
+to use, modify and distribute that contribution as part of the project under
+this licence, and to approve redistribution of such project versions under
+section 3. You retain ownership of your contribution. Submit only material you
+have the right to license this way and identify any separate third-party terms.
+This provision does not change the terms of contributions made before this
+licence was introduced or authorise unrelated relicensing of your contribution.
+
+6. Earlier versions, third-party material and independent work
+
+This licence is the licence offered for project revisions and release packages
+that include it. It does not revoke, replace or restrict permissions already
+granted under another licence for earlier release versions of the Software.
+
+The data-* tags identify game versions, and their download archives can be
+updated under the same tag; use the licence included in the particular archive
+and its recorded source revision.
+
+Third-party components and separately licensed material retain their own
+licences. See THIRD_PARTY_NOTICES.md and any notices accompanying those files.
+These restrictions do not override those licences, restrict independent
+implementations that do not copy protected material, or claim exclusive rights
+to ideas, methods, interfaces or facts. Rights granted by applicable law remain
+unaffected.
+
+7. No warranty; limitation of liability
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
